@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button, LoadingButton } from '@/components/ui/button'
 import {
   Dialog,
@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { useProjects } from '@/hooks/queries/use-projects'
 import {
   useCreateLabel,
   useCreateTicket,
@@ -68,6 +69,21 @@ export function CreateTicketDialog() {
   const projectId = activeProjectId || ''
   const members = useProjectMembers(projectId)
   const columns = getColumns(projectId)
+  const { data: projects } = useProjects()
+  const projectKey = projects?.find((project) => project.id === projectId)?.key ?? ''
+  const parentTickets: ParentTicketOption[] = useMemo(() => {
+    const parentTypes = new Set(['epic', 'story', 'task'])
+    return columns
+      .flatMap((column) => column.tickets)
+      .filter((ticket) => parentTypes.has(ticket.type))
+      .map((ticket) => ({
+        id: ticket.id,
+        number: ticket.number,
+        title: ticket.title,
+        type: ticket.type,
+        projectKey,
+      }))
+  }, [columns, projectKey])
 
   // Fetch sprints and labels from API
   const { data: projectSprints } = useProjectSprints(projectId, { enabled: !!projectId })
@@ -313,7 +329,7 @@ export function CreateTicketDialog() {
               onChange={setFormData}
               labels={availableLabels}
               sprints={availableSprints}
-              parentTickets={[]}
+              parentTickets={parentTickets}
               disabled={isSubmitting}
               onCreateLabel={canManageLabels ? handleCreateLabel : undefined}
               onUpdateLabel={canManageLabels ? handleUpdateLabel : undefined}
