@@ -30,6 +30,23 @@ describe('TicketForm', () => {
     expect(screen.getByText(/priority/i)).toBeInTheDocument()
   })
 
+  it('should show parent ticket selection when parent tickets are available', () => {
+    render(
+      <TicketForm
+        data={DEFAULT_TICKET_FORM}
+        onChange={mockOnChange}
+        labels={mockLabels}
+        sprints={mockSprints}
+        parentTickets={[
+          { id: 'parent-1', number: 1, title: 'Parent task', type: 'task', projectKey: 'PUNT' },
+        ]}
+      />,
+    )
+
+    expect(screen.getByText('Parent Ticket')).toBeInTheDocument()
+    expect(screen.getByText('No parent (standalone ticket)')).toBeInTheDocument()
+  })
+
   it('should call onChange when title is updated', async () => {
     const user = userEvent.setup()
     const { rerender: _rerender } = render(
