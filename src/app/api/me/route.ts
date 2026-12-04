@@ -6,6 +6,7 @@ import { DEMO_USER, isDemoMode } from '@/lib/demo/demo-config'
 import { projectEvents } from '@/lib/events'
 
 const updateProfileSchema = z.object({
+  lightTheme: z.boolean().optional(),
   name: z.string().min(1, 'Name is required').optional(),
   avatarColor: z
     .string()
@@ -24,6 +25,7 @@ export async function GET() {
         email: DEMO_USER.email,
         name: DEMO_USER.name,
         avatar: DEMO_USER.avatar,
+        lightTheme: false,
         avatarColor: null,
         isSystemAdmin: DEMO_USER.isSystemAdmin,
         createdAt: DEMO_USER.createdAt,
@@ -45,6 +47,7 @@ export async function GET() {
         email: true,
         name: true,
         avatar: true,
+        lightTheme: true,
         avatarColor: true,
         isSystemAdmin: true,
         createdAt: true,
@@ -94,6 +97,7 @@ export async function PATCH(request: Request) {
         email: DEMO_USER.email,
         name: parsed.data.name ?? DEMO_USER.name,
         avatar: DEMO_USER.avatar,
+        lightTheme: parsed.data.lightTheme ?? false,
         avatarColor: parsed.data.avatarColor ?? null,
         isSystemAdmin: DEMO_USER.isSystemAdmin,
         createdAt: DEMO_USER.createdAt,
@@ -111,21 +115,15 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Invalid request data' }, { status: 400 })
     }
 
-    const { name, avatarColor } = parsed.data
-
-    // Build update data - only include fields that were provided
-    const updateData: { name?: string; avatarColor?: string | null } = {}
-    if (name !== undefined) updateData.name = name
-    if (avatarColor !== undefined) updateData.avatarColor = avatarColor
-
     const user = await db.user.update({
       where: { id: currentUser.id },
-      data: updateData,
+      data: parsed.data,
       select: {
         id: true,
         email: true,
         name: true,
         avatar: true,
+        lightTheme: true,
         avatarColor: true,
         isSystemAdmin: true,
         createdAt: true,
@@ -135,13 +133,16 @@ export async function PATCH(request: Request) {
 
     // Emit SSE event for profile update
     const tabId = request.headers.get('x-tab-id') || undefined
-    projectEvents.emitUserEvent({
-      type: 'user.updated',
-      userId: currentUser.id,
-      tabId,
-      timestamp: Date.now(),
-      changes: updateData,
-    })
+    const { lightTheme: _lightTheme, ...profileChanges } = parsed.data
+    if (Object.keys(profileChanges).length > 0) {
+      projectEvents.emitUserEvent({
+        type: 'user.updated',
+        userId: currentUser.id,
+        tabId,
+        timestamp: Date.now(),
+        changes: profileChanges,
+      })
+    }
 
     return NextResponse.json(user)
   } catch (error) {

@@ -4,6 +4,7 @@ import { Palette } from 'lucide-react'
 import { Suspense, useEffect, useRef } from 'react'
 import { PageHeader } from '@/components/common'
 import { PreferencesTabs } from '@/components/preferences/preferences-tabs'
+import { useWorkspaceTheme } from '@/components/preferences/workspace-theme'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -23,6 +24,7 @@ export default function AppearancePage() {
 }
 
 function AppearanceContent() {
+  const { theme, canChange, setTheme, error } = useWorkspaceTheme()
   const {
     ticketDateMaxYearMode,
     setTicketDateMaxYearMode,
@@ -64,6 +66,27 @@ function AppearanceContent() {
         <PreferencesTabs activeTab="appearance" />
 
         <div className="space-y-6">
+          <Card className="border-zinc-800 bg-zinc-900/50">
+            <CardHeader>
+              <CardTitle>Theme</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="light-theme">Light theme</Label>
+                <Switch
+                  id="light-theme"
+                  checked={theme === 'light'}
+                  disabled={!canChange}
+                  onCheckedChange={(light) => setTheme(light ? 'light' : 'dark')}
+                />
+              </div>
+              {error && (
+                <p role="alert" className="mt-2 text-sm text-red-400">
+                  Could not sync your theme preference. Please try again.
+                </p>
+              )}
+            </CardContent>
+          </Card>
           {/* Date Picker Settings */}
           <Card className="border-zinc-800 bg-zinc-900/50">
             <CardHeader>

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SessionProvider, useSession } from 'next-auth/react'
 import { type ReactNode, useState } from 'react'
 import { DemoInitializer } from '@/components/demo'
+import { WorkspaceThemeProvider } from '@/components/preferences/workspace-theme'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useDynamicFavicon } from '@/hooks/use-dynamic-favicon'
 import { useRealtimeUsers } from '@/hooks/use-realtime-users'
@@ -40,15 +41,19 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   )
 
+  const workspace = (
+    <WorkspaceThemeProvider>
+      <DynamicFaviconProvider>
+        <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+      </DynamicFaviconProvider>
+    </WorkspaceThemeProvider>
+  )
+
   // Demo mode: skip SessionProvider and RealtimeUsersProvider
   if (isDemoMode()) {
     return (
       <DemoInitializer>
-        <QueryClientProvider client={queryClient}>
-          <DynamicFaviconProvider>
-            <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
-          </DynamicFaviconProvider>
-        </QueryClientProvider>
+        <QueryClientProvider client={queryClient}>{workspace}</QueryClientProvider>
       </DemoInitializer>
     )
   }
@@ -59,11 +64,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <SessionProvider basePath={basePath ? `${basePath}/api/auth` : undefined}>
       <QueryClientProvider client={queryClient}>
-        <DynamicFaviconProvider>
-          <TooltipProvider delayDuration={300}>
-            <RealtimeUsersProvider>{children}</RealtimeUsersProvider>
-          </TooltipProvider>
-        </DynamicFaviconProvider>
+        <RealtimeUsersProvider>{workspace}</RealtimeUsersProvider>
       </QueryClientProvider>
     </SessionProvider>
   )
