@@ -37,6 +37,7 @@ export const FILTER_BUTTON_TYPES = [
   'assignee',
   'labels',
   'sprint',
+  'epic',
   'storyPoints',
   'dueDate',
   'attachments',
@@ -58,6 +59,7 @@ export const DEFAULT_FILTER_BUTTONS: FilterButton[] = [
   { id: 'assignee', label: 'Assignee', visible: true },
   { id: 'labels', label: 'Labels', visible: true },
   { id: 'sprint', label: 'Sprint', visible: true },
+  { id: 'epic', label: 'Epic', visible: true },
   { id: 'storyPoints', label: 'Points', visible: true },
   { id: 'dueDate', label: 'Due Date', visible: true },
   { id: 'attachments', label: 'Attachments', visible: true },
@@ -173,6 +175,8 @@ interface BacklogState {
   setFilterByAssignee: (assignees: string[]) => void
   filterByLabels: string[]
   setFilterByLabels: (labels: string[]) => void
+  filterByEpic: string | null
+  setFilterByEpic: (epicId: string | null) => void
   filterBySprint: string | null
   setFilterBySprint: (sprintId: string | null) => void
   filterByPoints: { operator: '<' | '>' | '=' | '<=' | '>='; value: number } | null
@@ -284,6 +288,8 @@ export const useBacklogStore = create<BacklogState>()(
       setFilterByAssignee: (assignees) => set({ filterByAssignee: assignees }),
       filterByLabels: [],
       setFilterByLabels: (labels) => set({ filterByLabels: labels }),
+      filterByEpic: null,
+      setFilterByEpic: (epicId) => set({ filterByEpic: epicId }),
       filterBySprint: null,
       setFilterBySprint: (sprintId) => set({ filterBySprint: sprintId }),
       filterByPoints: null,
@@ -308,6 +314,7 @@ export const useBacklogStore = create<BacklogState>()(
           filterByAssignee: [],
           filterByLabels: [],
           filterBySprint: null,
+          filterByEpic: null,
           filterByPoints: null,
           filterByDueDate: {
             from: undefined,
