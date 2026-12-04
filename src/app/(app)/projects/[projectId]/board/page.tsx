@@ -15,6 +15,7 @@ import { useRealtime } from '@/hooks/use-realtime'
 import { useSprintCompletion } from '@/hooks/use-sprint-completion'
 import { getProjectViewTabs, useTabCycleShortcut } from '@/hooks/use-tab-cycle-shortcut'
 import { useTicketUrlSync } from '@/hooks/use-ticket-url-sync'
+import { getEpicTicketIds } from '@/lib/filter-tickets'
 import { PERMISSIONS } from '@/lib/permissions'
 import { evaluateQuery } from '@/lib/query-evaluator'
 import { parse, QueryParseError } from '@/lib/query-parser'
@@ -59,6 +60,7 @@ export default function BoardPage() {
     filterByStatus,
     filterByAssignee,
     filterByLabels,
+    filterByEpic,
     filterBySprint,
     filterByPoints,
     filterByDueDate,
@@ -223,10 +225,12 @@ export default function BoardPage() {
       }
     }
 
+    const epicTicketIds = getEpicTicketIds(allTicketsRaw, filterByEpic)
     // Standard filter mode
     return sprintFilteredColumns.map((col) => ({
       ...col,
       tickets: col.tickets.filter((ticket) => {
+        if (epicTicketIds && !epicTicketIds.has(ticket.id)) return false
         // Search query
         if (searchQuery) {
           const query = searchQuery.toLowerCase()
@@ -315,6 +319,7 @@ export default function BoardPage() {
   }, [
     columns,
     activeSprint,
+    allTicketsRaw,
     queryMode,
     debouncedQueryText,
     projectKey,
@@ -325,6 +330,7 @@ export default function BoardPage() {
     filterByResolution,
     filterByAssignee,
     filterByLabels,
+    filterByEpic,
     filterBySprint,
     filterByPoints,
     filterByDueDate,

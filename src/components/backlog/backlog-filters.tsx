@@ -130,6 +130,8 @@ export function BacklogFilters({
     setFilterByLabels,
     filterBySprint,
     setFilterBySprint,
+    filterByEpic,
+    setFilterByEpic,
     filterByPoints,
     setFilterByPoints,
     filterByDueDate,
@@ -193,7 +195,17 @@ export function BacklogFilters({
     return Array.from(set.values()).sort((a, b) => a.name.localeCompare(b.name))
   }, [_statusColumns])
 
+  const epicOptions = useMemo(
+    () =>
+      _statusColumns
+        .flatMap((column) => column.tickets.filter((ticket) => ticket.type === 'epic'))
+        .sort((a, b) => a.number - b.number),
+    [_statusColumns],
+  )
+  const selectedEpic = epicOptions.find((epic) => epic.id === filterByEpic)
+
   const hasActiveFilters =
+    !!selectedEpic ||
     filterByType.length > 0 ||
     filterByPriority.length > 0 ||
     filterByStatus.length > 0 ||
@@ -642,6 +654,40 @@ export function BacklogFilters({
                     {label.name}
                   </Badge>
                   <span className="capitalize">{label.name}</span>
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+
+      case 'epic':
+        return (
+          <DropdownMenu key="epic">
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="shrink-0">
+                <Zap className="mr-2 h-4 w-4 text-purple-400" />
+                Epic
+                {selectedEpic && (
+                  <span className="ml-1 max-w-36 truncate">· {selectedEpic.title}</span>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuLabel>Filter by epic</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+                checked={!selectedEpic}
+                onCheckedChange={() => setFilterByEpic(null)}
+              >
+                All tickets
+              </DropdownMenuCheckboxItem>
+              {epicOptions.map((epic) => (
+                <DropdownMenuCheckboxItem
+                  key={epic.id}
+                  checked={selectedEpic?.id === epic.id}
+                  onCheckedChange={(checked) => setFilterByEpic(checked ? epic.id : null)}
+                >
+                  #{epic.number} {epic.title}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuContent>
