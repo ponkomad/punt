@@ -99,6 +99,8 @@ export function TicketTableRow({
     [ticket.id, selectTicket, setActiveTicketId],
   )
 
+  const treeColumn = columns.find((column) => column.id === 'title') ?? columns[0]
+
   // Memoize row styles
   const rowClassName = useMemo(
     () =>
@@ -214,6 +216,23 @@ export function TicketTableRow({
 
           {/* Drag handle */}
           <td className="w-10 pl-3.5 pr-0.5 py-2">
+            {tree &&
+              (tree.hasChildren ? (
+                <button
+                  type="button"
+                  aria-label={`${tree.expanded ? 'Collapse' : 'Expand'} ${ticket.title}`}
+                  aria-expanded={tree.expanded}
+                  onKeyDown={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    tree.toggle(ticket.id)
+                  }}
+                >
+                  {tree.expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                </button>
+              ) : (
+                tree.depth > 0 && <CornerDownRight size={14} className="shrink-0" aria-hidden />
+              ))}
             {!reorderDisabled && (
               <div className="flex h-6 w-6 items-center justify-center rounded opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity pointer-events-none">
                 <GripVertical className="h-4 w-4 text-zinc-500" />
@@ -227,45 +246,17 @@ export function TicketTableRow({
               style={{
                 width: column.width || undefined,
                 minWidth: column.minWidth,
+                paddingInlineStart:
+                  tree && column === treeColumn ? 12 + Math.min(tree.depth, 8) * 14 : undefined,
               }}
               className="px-3 py-2"
             >
-              {tree && column.id === (columns.find((c) => c.id === 'title') ?? columns[0]).id ? (
-                <div
-                  className="flex items-center gap-1"
-                  style={{ paddingInlineStart: Math.min(tree.depth, 8) * 14 }}
-                >
-                  {tree.hasChildren ? (
-                    <button
-                      type="button"
-                      aria-label={`${tree.expanded ? 'Collapse' : 'Expand'} ${ticket.title}`}
-                      aria-expanded={tree.expanded}
-                      onKeyDown={(event) => event.stopPropagation()}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        tree.toggle(ticket.id)
-                      }}
-                    >
-                      {tree.expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                    </button>
-                  ) : (
-                    tree.depth > 0 && <CornerDownRight size={14} className="shrink-0" aria-hidden />
-                  )}
-                  <TicketCell
-                    column={column}
-                    ticket={ticket}
-                    projectKey={context.projectKey}
-                    getStatusName={getStatusName}
-                  />
-                </div>
-              ) : (
-                <TicketCell
-                  column={column}
-                  ticket={ticket}
-                  projectKey={context.projectKey}
-                  getStatusName={getStatusName}
-                />
-              )}
+              <TicketCell
+                column={column}
+                ticket={ticket}
+                projectKey={context.projectKey}
+                getStatusName={getStatusName}
+              />
             </td>
           ))}
         </tr>
