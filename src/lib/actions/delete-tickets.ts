@@ -28,6 +28,7 @@ import type {
 export interface DeleteTicketsParams {
   /** The project ID to delete tickets from */
   projectId: string
+  isRedo?: boolean
   /** Tickets to delete with their column IDs */
   tickets: TicketWithColumn[]
   /** Optional: query client for cache invalidation */
@@ -223,8 +224,11 @@ export async function restoreCommentsAndLinks(
   if (!restoreData) {
     return
   }
-  if (isDemoMode()) return
-
+  if (isDemoMode()) {
+    if (restoreData.demoWorklog?.length)
+      demoStorage.restoreWorklog(projectId, serverTicketId, restoreData.demoWorklog)
+    return
+  }
   const { comments, links, activities } = restoreData
 
   // Restore comments with original authors
@@ -317,7 +321,17 @@ export async function deleteTickets(params: DeleteTicketsParams): Promise<Delete
 
   // Fetch comments and links BEFORE deletion (so we can restore them on undo)
   const restoreDataMap = isDemoMode()
-    ? new Map<string, TicketRestoreData>()
+    ? new Map<string, TicketRestoreData>(
+        tickets.map(({ ticket }) => [
+          ticket.id,
+          {
+            comments: [],
+            links: [],
+            activities: [],
+            demoWorklog: demoStorage.getWorklog(projectId, ticket.id),
+          },
+        ]),
+      )
     : await fetchRestoreData(projectId, tickets)
 
   // Build tickets with restore data for the undo stack
@@ -349,8 +363,12 @@ export async function deleteTickets(params: DeleteTicketsParams): Promise<Delete
         tickets.map(({ ticket }) =>
           apiFetch(`/api/projects/${projectId}/tickets/${ticket.id}`, {
             method: 'DELETE',
-          }).then((res) => {
+            headers: { 'X-Punt-Undo': '1' },
+          }).then(async (res) => {
             if (!res.ok) throw new Error('Failed to delete ticket')
+            const data = await res.json()
+            const restoreData = restoreDataMap.get(ticket.id)
+            if (restoreData && data.worklogUndo) restoreData.worklogUndo = data.worklogUndo
           }),
         ),
       )
@@ -376,7 +394,7 @@ export async function deleteTickets(params: DeleteTicketsParams): Promise<Delete
   })
 
   // Push to undo stack with restore data
-  useUndoStore.getState().pushDeletedBatch(projectId, ticketsWithRestoreData)
+  useUndoStore.getState().pushDeletedBatch(projectId, ticketsWithRestoreData, params.isRedo)
 
   // Call completion callback (e.g., to close dialog)
   onComplete?.()
