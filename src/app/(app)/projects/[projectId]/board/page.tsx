@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BacklogFilters } from '@/components/backlog'
 import { KanbanBoard } from '@/components/board'
+import { BoardClock } from '@/components/board/board-clock'
 import { SprintHeader } from '@/components/sprints'
 import { TicketDetailDrawer } from '@/components/tickets'
 import { Button } from '@/components/ui/button'
@@ -423,6 +424,7 @@ export default function BoardPage() {
             <h1 className="text-xl font-semibold text-zinc-100">
               {project?.key || projectKey} Board
             </h1>
+            <BoardClock />
             <p className="text-sm text-zinc-500">
               {activeSprint
                 ? `Drag and drop tickets to update their status${activeSprint.status === 'planning' ? ' (planning sprint)' : ''}`
