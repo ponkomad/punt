@@ -257,6 +257,7 @@ export interface TicketWithRelations {
   creatorId: string
   sprintId: string | null
   parentId: string | null
+  parent?: Pick<TicketWithRelations, 'id' | 'number' | 'title'> | null
   // Carryover tracking
   isCarriedOver: boolean
   carriedFromSprintId: string | null

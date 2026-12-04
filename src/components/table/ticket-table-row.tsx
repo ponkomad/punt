@@ -148,6 +148,7 @@ export function TicketTableRow({
                 className="px-3 py-2"
               >
                 <TicketCell
+                  statusColumns={context.statusColumns}
                   column={column}
                   ticket={ticket}
                   projectKey={context.projectKey}
@@ -229,6 +230,7 @@ export function TicketTableRow({
               className="px-3 py-2"
             >
               <TicketCell
+                statusColumns={context.statusColumns}
                 column={column}
                 ticket={ticket}
                 projectKey={context.projectKey}

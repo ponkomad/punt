@@ -87,6 +87,7 @@ export interface TicketTableRowProps {
  * Props for the TicketCell component.
  */
 export interface TicketCellProps {
+  statusColumns?: ColumnWithTickets[]
   /** Column configuration */
   column: BacklogColumn
   /** The ticket to render */

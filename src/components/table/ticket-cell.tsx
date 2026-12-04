@@ -21,7 +21,13 @@ import type { TicketCellProps } from './types'
  * Renders a cell for a ticket based on the column configuration.
  * Pure component with no hooks - all data passed via props.
  */
-export function TicketCell({ column, ticket, projectKey, getStatusName }: TicketCellProps) {
+export function TicketCell({
+  column,
+  ticket,
+  projectKey,
+  getStatusName,
+  statusColumns,
+}: TicketCellProps) {
   switch (column.id) {
     case 'type':
       return <TypeBadge type={ticket.type} />
@@ -205,12 +211,31 @@ export function TicketCell({ column, ticket, projectKey, getStatusName }: Ticket
     case 'updated':
       return <span className="text-sm text-zinc-400">{format(ticket.updatedAt, 'yyyy-MM-dd')}</span>
 
-    case 'parent':
-      return ticket.parentId ? (
-        <span className="text-sm text-zinc-400">{ticket.parentId}</span>
-      ) : (
-        <span className="text-zinc-500">—</span>
+    case 'parent': {
+      if (!ticket.parentId) return <span className="text-zinc-500">—</span>
+      let parent = ticket.parent?.id === ticket.parentId ? ticket.parent : undefined
+      for (const boardColumn of statusColumns ?? []) {
+        const match = boardColumn.tickets.find((candidate) => candidate.id === ticket.parentId)
+        if (match) {
+          parent = match
+          break
+        }
+      }
+      if (!parent) return <span className="text-zinc-500">—</span>
+      const key = `${projectKey}-${parent.number}`
+      return (
+        <a
+          href={`?ticket=${encodeURIComponent(key)}`}
+          title={`${key} · ${parent.title}`}
+          className="block truncate text-sm text-zinc-300 hover:underline"
+          onClick={(event) => event.stopPropagation()}
+          onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          {parent.title}
+        </a>
       )
+    }
 
     case 'startDate': {
       if (!ticket.startDate) return <span className="text-zinc-500">—</span>
