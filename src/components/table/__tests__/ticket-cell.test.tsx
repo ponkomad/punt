@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  createMockColumn,
   createMockLabel,
   createMockSprint,
   createMockTicket,
@@ -28,6 +29,40 @@ const mockGetStatusName = (columnId: string) => {
 }
 
 describe('TicketCell', () => {
+  describe('parent column', () => {
+    const parent = createMockTicket({ id: 'parent-id', number: 14, title: 'Release checklist' })
+    const props = {
+      column: createColumn('parent'),
+      projectKey: 'TEST',
+      getStatusName: mockGetStatusName,
+    }
+
+    it('links to the current parent by name even if it is outside the displayed rows', () => {
+      render(
+        <TicketCell
+          {...props}
+          ticket={createMockTicket({ parentId: parent.id })}
+          statusColumns={[createMockColumn({ tickets: [parent] })]}
+        />,
+      )
+      expect(screen.getByRole('link', { name: parent.title })).toHaveAttribute(
+        'href',
+        '?ticket=TEST-14',
+      )
+    })
+
+    it('can use the parent summary returned with the ticket', () => {
+      render(<TicketCell {...props} ticket={createMockTicket({ parentId: parent.id, parent })} />)
+      expect(screen.getByRole('link', { name: parent.title })).toBeInTheDocument()
+    })
+
+    it.each([null, 'unavailable-id'])('shows a dash for an unavailable parent (%s)', (parentId) => {
+      render(<TicketCell {...props} ticket={createMockTicket({ parentId })} />)
+      expect(screen.getByText('—')).toBeInTheDocument()
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    })
+  })
+
   describe('type column', () => {
     it('should render type badge', () => {
       const ticket = createMockTicket({ type: 'bug' })
