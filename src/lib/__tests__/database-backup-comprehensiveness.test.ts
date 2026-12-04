@@ -409,6 +409,25 @@ describe('Database Backup Comprehensiveness', () => {
   })
 
   describe('Relationship Preservation', () => {
+    it('restores worklog duration, authorship and work date from a backup', async () => {
+      const author = await db.user.create({ data: createTestUser() })
+      const project = await db.project.create({ data: createTestProject() })
+      const column = await db.column.create({ data: createTestColumn(project.id) })
+      const ticket = await db.ticket.create({ data: createTestTicket(project.id, column.id) })
+      const entry = await db.worklog.create({
+        data: {
+          authorId: author.id,
+          ticketId: ticket.id,
+          minutes: 75,
+          workedOn: '2026-11-30',
+          note: 'Release verification',
+        },
+      })
+      const backup = await exportDatabase()
+      await importDatabase(backup)
+      expect(await db.worklog.findUnique({ where: { id: entry.id } })).toEqual(entry)
+    })
+
     it('should preserve ticket-label many-to-many relationships', async () => {
       const _user = await db.user.create({ data: createTestUser() })
       const project = await db.project.create({ data: createTestProject() })

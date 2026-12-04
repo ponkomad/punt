@@ -48,6 +48,10 @@ Tickets are the core work items in PUNT. They represent tasks, bugs, stories, an
 | **Story Points** | Effort estimation (Fibonacci: 1, 2, 3, 5, 8, 13, 21) |
 | **Estimate** | Time estimate (e.g., "2h", "1d") |
 
+### Worklog
+
+Open a ticket and select **Worklog**. Enter the time spent (for example, `1h 30m`), the work date and an optional description. Project members can read the entries. Users with permission to edit the ticket can log time and correct or delete their own entries. The worklog totals everyone's entries and shows the remaining time when the ticket has a time estimate. One working day is eight hours and one week is five working days. Undoing a ticket deletion restores its worklog, including each entry’s original author, for up to seven days while the Undo action is available.
+
 ### Dates
 
 | Field | Description |

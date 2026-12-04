@@ -346,6 +346,19 @@ export const ExportDataSchema = z.object({
   tickets: z.array(TicketSchema),
   ticketLinks: z.array(TicketLinkSchema),
   ticketWatchers: z.array(TicketWatcherSchema),
+  worklogs: z
+    .array(
+      z.object({
+        id: z.string(),
+        ticketId: z.string(),
+        authorId: z.string().nullable(),
+        minutes: z.number().int().positive(),
+        workedOn: z.iso.date(),
+        note: z.string(),
+        createdAt: z.iso.datetime(),
+      }),
+    )
+    .optional(),
   comments: z.array(CommentSchema),
   ticketEdits: z.array(TicketEditSchema),
   ticketActivities: z.array(TicketActivitySchema).optional().default([]),
@@ -410,4 +423,4 @@ export const AnyDatabaseExportSchema = z.union([
 export type AnyDatabaseExport = z.infer<typeof AnyDatabaseExportSchema>
 
 // Export version for compatibility checks
-export const EXPORT_VERSION = '1.4.0'
+export const EXPORT_VERSION = '1.5.0'

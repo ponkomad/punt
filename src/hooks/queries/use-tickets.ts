@@ -264,10 +264,11 @@ export async function createTicketAPI(
   projectId: string,
   columnId: string,
   ticketData: Partial<TicketWithRelations> & { title: string },
+  worklogUndo?: { id: string; ticketId: string },
 ): Promise<TicketWithRelations> {
   const provider = getDataProvider(getTabId())
   const input = toCreateTicketInput(columnId, ticketData)
-  return provider.createTicket(projectId, input)
+  return provider.createTicket(projectId, { ...input, ...(worklogUndo && { worklogUndo }) })
 }
 
 /**
@@ -313,6 +314,7 @@ export async function batchCreateTicketsAPI(
   projectId: string,
   tickets: Array<{
     tempId: string
+    worklogUndo?: string
     columnId: string
     ticketData: Partial<TicketWithRelations> & { title: string }
   }>,
@@ -320,8 +322,13 @@ export async function batchCreateTicketsAPI(
   const results = new Map<string, TicketWithRelations>()
 
   // Create in parallel for better performance
-  const promises = tickets.map(async ({ tempId, columnId, ticketData }) => {
-    const serverTicket = await createTicketAPI(projectId, columnId, ticketData)
+  const promises = tickets.map(async ({ tempId, columnId, ticketData, worklogUndo }) => {
+    const serverTicket = await createTicketAPI(
+      projectId,
+      columnId,
+      ticketData,
+      worklogUndo ? { id: worklogUndo, ticketId: tempId } : undefined,
+    )
     return { tempId, serverTicket }
   })
 

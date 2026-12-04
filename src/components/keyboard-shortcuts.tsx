@@ -441,13 +441,12 @@ export function KeyboardShortcuts() {
             useUIStore.getState().setActiveTicketId(null)
           }
           useSelectionStore.getState().clearSelection()
-          undoStore.pushRedo(entry)
-
           // Recreate tickets in database
           ;(async () => {
             try {
-              const ticketsToCreate = action.tickets.map(({ ticket, columnId }) => ({
+              const ticketsToCreate = action.tickets.map(({ ticket, columnId, restoreData }) => ({
                 tempId: ticket.id,
+                worklogUndo: restoreData?.worklogUndo,
                 columnId,
                 ticketData: {
                   title: ticket.title,
@@ -477,6 +476,14 @@ export function KeyboardShortcuts() {
               const boardState = useBoardStore.getState()
               for (const { ticket: tempTicket, columnId, restoreData } of action.tickets) {
                 const serverTicket = serverTickets.get(tempTicket.id)
+                if (!serverTicket) {
+                  boardState.removeTicket(entry.projectId, tempTicket.id)
+                  showToast.error(
+                    restoreData?.worklogUndo
+                      ? 'Could not restore the ticket and its worklog. The undo may have expired.'
+                      : 'Could not restore ticket.',
+                  )
+                }
                 if (serverTicket) {
                   boardState.removeTicket(entry.projectId, tempTicket.id)
                   boardState.addTicket(entry.projectId, columnId, serverTicket)
@@ -497,22 +504,31 @@ export function KeyboardShortcuts() {
                   })
                 }
               }
+              const restored = action.tickets.flatMap((item) => {
+                const ticket = serverTickets.get(item.ticket.id)
+                return ticket ? [{ ...item, ticket }] : []
+              })
+              if (restored.length) {
+                undoStore.pushRedo({ ...entry, action: { type: 'delete', tickets: restored } })
+                showUndoRedoToast('success', {
+                  title:
+                    restored.length === 1
+                      ? 'Ticket restored'
+                      : `${restored.length} tickets restored`,
+                  description: restored.map(({ ticket }) => formatTicketId(ticket)).join(', '),
+                  duration: 3000,
+                })
+              }
+              const failed = action.tickets.filter(({ ticket }) => !serverTickets.has(ticket.id))
+              if (failed.length) undoStore.pushDeletedBatch(entry.projectId, failed, true)
             } catch (err) {
               console.error('Failed to restore tickets:', err)
               showToast.error('Failed to restore tickets')
+            } finally {
+              undoStore.setProcessing(false)
             }
           })()
-
-          const ticketKeys = action.tickets.map(({ ticket }) => formatTicketId(ticket))
-
-          showUndoRedoToast('success', {
-            title:
-              action.tickets.length === 1
-                ? 'Ticket restored'
-                : `${action.tickets.length} tickets restored`,
-            description: action.tickets.length === 1 ? ticketKeys[0] : ticketKeys.join(', '),
-            duration: 3000,
-          })
+          return
         } else if (entry.action.type === 'update') {
           const action = entry.action
           const boardStore = useBoardStore.getState()
@@ -1325,41 +1341,18 @@ export function KeyboardShortcuts() {
 
         if (entry.action.type === 'delete') {
           const action = entry.action
-          const { removeTicket } = useBoardStore.getState()
-
-          // Find and delete tickets (they may have been replaced with server tickets)
-          const boardState = useBoardStore.getState()
-          const ticketIdsToDelete: string[] = []
-          for (const { ticket } of action.tickets) {
-            const cols = boardState.getColumns(entry.projectId)
-            const foundTicket = cols
-              .flatMap((c) => c.tickets)
-              .find((t) => t.id === ticket.id || t.title === ticket.title)
-            if (foundTicket) {
-              removeTicket(entry.projectId, foundTicket.id)
-              ticketIdsToDelete.push(foundTicket.id)
-            }
-          }
-
-          // Delete from database
-          if (ticketIdsToDelete.length > 0) {
-            batchDeleteTicketsAPI(entry.projectId, ticketIdsToDelete).catch((err) => {
-              console.error('Failed to delete tickets on redo:', err)
-            })
-          }
-
-          const delTicketKeys = action.tickets.map(({ ticket }) => formatTicketId(ticket))
-
-          showUndoRedoToast('error', {
-            title:
-              action.tickets.length === 1
-                ? 'Ticket deleted'
-                : `${action.tickets.length} tickets deleted`,
-            description: action.tickets.length === 1 ? delTicketKeys[0] : delTicketKeys.join(', '),
-            duration: getEffectiveDuration(5000),
+          const allTickets = useBoardStore
+            .getState()
+            .getColumns(entry.projectId)
+            .flatMap((c) => c.tickets)
+          const tickets = action.tickets.flatMap(({ ticket }) => {
+            const found = allTickets.find((t) => t.id === ticket.id)
+            return found ? [{ ticket: found, columnId: found.columnId }] : []
           })
-
-          redoStore.pushDeletedBatch(entry.projectId, action.tickets, true)
+          void deleteTickets({ projectId: entry.projectId, tickets, isRedo: true }).finally(() =>
+            redoStore.setProcessing(false),
+          )
+          return
         } else if (entry.action.type === 'update') {
           const action = entry.action
           const boardStore = useBoardStore.getState()

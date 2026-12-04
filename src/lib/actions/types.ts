@@ -44,6 +44,8 @@ export interface ActivityForRestore {
  * Extended ticket data that includes comments, links, and activities for restoration.
  */
 export interface TicketRestoreData {
+  worklogUndo?: string
+  demoWorklog?: import('@/lib/worklog').WorklogEntry[]
   comments: CommentForRestore[]
   links: LinkForRestore[]
   activities: ActivityForRestore[]

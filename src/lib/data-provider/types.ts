@@ -34,6 +34,7 @@ export interface UpdateProjectInput {
 }
 
 export interface CreateTicketInput {
+  worklogUndo?: { id: string; ticketId: string }
   title: string
   description?: string | null
   type?: IssueType
