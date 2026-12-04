@@ -50,7 +50,7 @@ export function Header() {
       {/* Logo */}
       <div className="flex items-center gap-2 font-semibold select-none">
         <BrandingLogo branding={branding} size="sm" />
-        <span className="hidden text-lg tracking-tight text-white sm:inline-block">
+        <span className="hidden text-lg tracking-tight text-foreground sm:inline-block">
           {branding?.appName || 'PUNT'}
         </span>
       </div>

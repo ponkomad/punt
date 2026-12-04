@@ -572,6 +572,7 @@ export async function importDatabase(
           // Strip legacy fields and extract Json/optional fields for special handling
           const {
             usernameLower: _ul,
+            lightTheme,
             enabledMcpServers,
             totpRecoveryCodes,
             mcpApiKeyEncrypted,
@@ -599,6 +600,7 @@ export async function importDatabase(
             emailVerified: user.emailVerified ? new Date(user.emailVerified) : null,
           }
           // Only include fields that exist in the current database schema
+          if (existingColumns.has('lightTheme')) createData.lightTheme = lightTheme ?? false
           if (existingColumns.has('enabledMcpServers'))
             createData.enabledMcpServers = enabledMcpServers ?? Prisma.DbNull
           if (existingColumns.has('mcpApiKeyEncrypted'))
