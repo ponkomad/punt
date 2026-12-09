@@ -218,6 +218,11 @@ describe('Database Export Schema Fuzz Tests', () => {
       }
     }
 
+    it('keeps the theme when supplied and accepts backups from before themes', () => {
+      expect(UserSchema.parse(makeUser({ lightTheme: true })).lightTheme).toBe(true)
+      expect(UserSchema.parse(makeUser()).lightTheme).toBeUndefined()
+    })
+
     it('should accept totpRecoveryCodes as native array', () => {
       fc.assert(
         fc.property(fc.array(fc.string(), { maxLength: 8 }), (codes) => {

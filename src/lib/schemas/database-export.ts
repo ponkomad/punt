@@ -70,6 +70,7 @@ export const SystemSettingsSchema = z.object({
 })
 
 export const UserSchema = z.object({
+  lightTheme: z.boolean().optional(),
   id: z.string(),
   username: z.string(),
   usernameLower: z.string().nullable().optional(), // Legacy field, ignored on import

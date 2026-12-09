@@ -140,7 +140,7 @@ export function MobileNav() {
         >
           <SheetHeader className="border-b border-zinc-800 pl-14 pr-4 py-3">
             <div className="flex items-center gap-2">
-              <SheetTitle className="text-lg text-white">PUNT</SheetTitle>
+              <SheetTitle className="text-lg text-foreground">PUNT</SheetTitle>
             </div>
           </SheetHeader>
 

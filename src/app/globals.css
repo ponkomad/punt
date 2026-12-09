@@ -84,6 +84,80 @@
   --sidebar-ring: oklch(0.75 0.18 55);
 }
 
+/* Existing board and editor components share Tailwind's zinc surface scale. */
+:root.light {
+  color-scheme: light;
+  --color-zinc-950: #f8f9fb;
+  --color-zinc-900: #ffffff;
+  --color-zinc-800: #e2e5eb;
+  --color-zinc-700: #c4c9d2;
+  --color-zinc-600: #777f8d;
+  --color-zinc-500: #586070;
+  --color-zinc-400: #4b5361;
+  --color-zinc-300: #363d49;
+  --color-zinc-200: #232a35;
+  --color-zinc-100: #181d26;
+  --color-zinc-50: #10151d;
+  /* Lower accent shades label statuses and links on the board. */
+  --color-amber-300: var(--color-amber-800);
+  --color-amber-400: var(--color-amber-700);
+  --color-blue-300: var(--color-blue-800);
+  --color-blue-400: var(--color-blue-700);
+  --color-cyan-300: var(--color-cyan-800);
+  --color-cyan-400: var(--color-cyan-700);
+  --color-emerald-300: var(--color-emerald-800);
+  --color-emerald-400: var(--color-emerald-700);
+  --color-green-300: var(--color-green-800);
+  --color-green-400: var(--color-green-700);
+  --color-indigo-300: var(--color-indigo-800);
+  --color-indigo-400: var(--color-indigo-700);
+  --color-orange-300: var(--color-orange-800);
+  --color-orange-400: var(--color-orange-700);
+  --color-pink-300: var(--color-pink-800);
+  --color-pink-400: var(--color-pink-700);
+  --color-purple-300: var(--color-purple-800);
+  --color-purple-400: var(--color-purple-700);
+  --color-red-300: var(--color-red-800);
+  --color-red-400: var(--color-red-700);
+  --color-rose-300: var(--color-rose-800);
+  --color-rose-400: var(--color-rose-700);
+  --color-sky-300: var(--color-sky-800);
+  --color-sky-400: var(--color-sky-700);
+  --color-violet-300: var(--color-violet-800);
+  --color-violet-400: var(--color-violet-700);
+  --color-yellow-300: var(--color-yellow-800);
+  --color-yellow-400: var(--color-yellow-700);
+  --background: var(--color-zinc-950);
+  --foreground: var(--color-zinc-100);
+  --card: var(--color-zinc-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #a44706;
+  --primary-foreground: white;
+  --secondary: var(--color-zinc-800);
+  --secondary-foreground: var(--foreground);
+  --muted: #eef0f4;
+  --muted-foreground: var(--color-zinc-500);
+  --accent: #fae7ce;
+  --accent-foreground: var(--foreground);
+  --border: var(--color-zinc-700);
+  --input: var(--border);
+  --ring: var(--primary);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -202,10 +276,10 @@ input[type="number"] {
 /* Target by attribute and class combination */
 [data-radix-select-content][data-state="open"].bg-popover,
 [data-radix-select-content][data-state="open"][class*="bg-popover"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  background: rgb(24 24 27) !important; /* zinc-900 - also override background shorthand */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  background: var(--color-zinc-900) !important; /* zinc-900 - also override background shorthand */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Override text-popover-foreground class everywhere - maximum specificity */
@@ -222,7 +296,7 @@ input[type="number"] {
 /* Target all text nodes and nested elements */
 [data-radix-select-content] [data-radix-select-item-text],
 [data-radix-select-content] [data-slot="select-item-text"] {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Override muted-foreground text color in dropdown */
@@ -230,16 +304,16 @@ input[type="number"] {
 [data-radix-select-content] [class*="text-muted"],
 [data-radix-select-item] [class*="text-muted-foreground"],
 [data-slot="select-item"] [class*="text-muted-foreground"] {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Style the viewport inside select content */
 [data-radix-select-content] [data-radix-select-viewport],
 [data-radix-select-content] [data-slot="select-viewport"],
 [data-radix-select-content] [role="listbox"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  background: rgb(24 24 27) !important; /* zinc-900 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  background: var(--color-zinc-900) !important; /* zinc-900 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* MDXEditor Dialog Dark Mode Styling */
@@ -251,37 +325,37 @@ input[type="number"] {
 /* Dialog content container */
 [class*="_dialogContent_"],
 [class*="_largeDialogContent_"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Dialog title */
 [class*="_dialogTitle_"] {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Dialog close button */
 [class*="_dialogCloseButton_"] {
-  color: rgb(161 161 170) !important; /* zinc-400 */
+  color: var(--color-zinc-400) !important; /* zinc-400 */
 }
 
 [class*="_dialogCloseButton_"]:hover {
-  color: rgb(244 244 245) !important; /* zinc-100 */
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
 }
 
 /* Form fields and inputs */
 [class*="_formField_"] label {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [class*="_textInput_"],
 [class*="_dialogInput_"],
 [class*="_linkDialogInput_"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [class*="_textInput_"]:focus,
@@ -294,7 +368,7 @@ input[type="number"] {
 [class*="_textInput_"]::placeholder,
 [class*="_dialogInput_"]::placeholder,
 [class*="_linkDialogInput_"]::placeholder {
-  color: rgb(113 113 122) !important; /* zinc-500 */
+  color: var(--color-zinc-500) !important; /* zinc-500 */
 }
 
 /* Radix UI Popover Dark Mode Styling (similar to select dropdowns) */
@@ -307,10 +381,10 @@ input[type="number"] {
 /* Target by attribute and class combination */
 [data-radix-popover-content][data-state="open"].bg-popover,
 [data-radix-popover-content][data-state="open"][class*="bg-popover"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  background: rgb(24 24 27) !important; /* zinc-900 - also override background shorthand */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  background: var(--color-zinc-900) !important; /* zinc-900 - also override background shorthand */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   z-index: 60 !important; /* Higher than modal (z-50) to appear above dialogs */
 }
 
@@ -324,65 +398,65 @@ input[type="number"] {
 [data-radix-popover-content] button,
 [data-radix-popover-content] input,
 [data-radix-popover-content] label {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Override muted-foreground text color in popover */
 [data-radix-popover-content] [class*="text-muted-foreground"],
 [data-radix-popover-content] [class*="text-muted"] {
-  color: rgb(161 161 170) !important; /* zinc-400 */
+  color: var(--color-zinc-400) !important; /* zinc-400 */
 }
 
 /* Popover arrow */
 [data-radix-popover-content] [data-radix-popover-arrow],
 [data-radix-popover-content] [data-slot="popover-arrow"] {
-  fill: rgb(24 24 27) !important; /* zinc-900 */
+  fill: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 /* Link dialog popover (MDXEditor specific) */
 [class*="_linkDialogPopoverContent_"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   z-index: 60 !important; /* Higher than modal (z-50) to appear above dialogs */
 }
 
 /* Table column editor popover (MDXEditor) */
 [class*="_tableColumnEditorPopoverContent_"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   z-index: 60 !important; /* Higher than modal (z-50) to appear above dialogs */
 }
 
 /* Table column editor toolbar */
 [class*="_tableColumnEditorToolbar_"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* Table column editor trigger button */
 [class*="_tableColumnEditorTrigger_"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [class*="_tableColumnEditorTrigger_"]:hover {
-  background-color: rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-700) !important; /* zinc-700 */
   color: rgb(217 119 6) !important; /* amber-600 */
 }
 
 /* All buttons in table column editor toolbar */
 [class*="_tableColumnEditorToolbar_"] button {
   background-color: transparent !important;
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   border: none !important;
 }
 
 [class*="_tableColumnEditorToolbar_"] button:hover {
-  background-color: rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-700) !important; /* zinc-700 */
   color: rgb(217 119 6) !important; /* amber-600 */
 }
 
@@ -390,67 +464,67 @@ input[type="number"] {
 [class*="_tableColumnEditorToolbar_"] button[aria-checked="true"],
 [class*="_tableColumnEditorToolbar_"] button[aria-pressed="true"] {
   background-color: rgb(217 119 6) !important; /* amber-600 */
-  color: rgb(24 24 27) !important; /* zinc-900 */
+  color: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 [class*="_tableColumnEditorToolbar_"] button[data-state="on"]:hover,
 [class*="_tableColumnEditorToolbar_"] button[aria-checked="true"]:hover,
 [class*="_tableColumnEditorToolbar_"] button[aria-pressed="true"]:hover {
   background-color: rgb(245 158 11) !important; /* amber-500 */
-  color: rgb(24 24 27) !important; /* zinc-900 */
+  color: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 /* Popup container (MDXEditor) */
 [class*="_popupContainer_"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   z-index: 60 !important; /* Higher than modal (z-50) to appear above dialogs */
 }
 
 /* All buttons inside popup container (table editor) */
 [class*="_popupContainer_"] button {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [class*="_popupContainer_"] button:hover {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
 }
 
 [class*="_popupContainer_"] button[data-state="on"],
 [class*="_popupContainer_"] button[aria-checked="true"],
 [class*="_popupContainer_"] button[aria-pressed="true"] {
   background-color: rgb(217 119 6) !important; /* amber-600 */
-  color: rgb(24 24 27) !important; /* zinc-900 */
+  color: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 [class*="_popupContainer_"] button[data-state="on"]:hover,
 [class*="_popupContainer_"] button[aria-checked="true"]:hover,
 [class*="_popupContainer_"] button[aria-pressed="true"]:hover {
   background-color: rgb(245 158 11) !important; /* amber-500 */
-  color: rgb(24 24 27) !important; /* zinc-900 */
+  color: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 /* Buttons inside popovers */
 [data-radix-popover-content] button,
 [class*="_popupContainer_"] button,
 [class*="_tableColumnEditorPopoverContent_"] button {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [data-radix-popover-content] button:hover,
 [class*="_popupContainer_"] button:hover,
 [class*="_tableColumnEditorPopoverContent_"] button:hover {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
 }
 
 /* Inputs inside popovers */
 [data-radix-popover-content] input,
 [class*="_popupContainer_"] input,
 [class*="_tableColumnEditorPopoverContent_"] input {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [data-radix-popover-content] input:focus,
@@ -462,8 +536,8 @@ input[type="number"] {
 
 /* Toggle Group inside popovers (table column editor) */
 [class*="_toggleGroupRoot_"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 /* Toggle Group buttons (Radix UI toggle group items) - comprehensive targeting */
@@ -472,7 +546,7 @@ input[type="number"] {
 [class*="_toggleGroupRoot_"] button[data-radix-collection-item],
 [data-radix-toggle-group-item] {
   background-color: transparent !important;
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   border: none !important;
 }
 
@@ -480,7 +554,7 @@ input[type="number"] {
 [class*="_toggleGroupRoot_"] button[role="radio"]:hover,
 [class*="_toggleGroupRoot_"] button[data-radix-collection-item]:hover,
 [data-radix-toggle-group-item]:hover {
-  background-color: rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-700) !important; /* zinc-700 */
   color: rgb(217 119 6) !important; /* amber-600 */
 }
 
@@ -490,7 +564,7 @@ input[type="number"] {
 [class*="_toggleGroupRoot_"] button[data-radix-collection-item][data-state="on"],
 [data-radix-toggle-group-item][data-state="on"] {
   background-color: rgb(217 119 6) !important; /* amber-600 */
-  color: rgb(24 24 27) !important; /* zinc-900 */
+  color: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 [class*="_toggleGroupRoot_"] button[data-state="on"]:hover,
@@ -499,12 +573,12 @@ input[type="number"] {
 [class*="_toggleGroupRoot_"] button[data-radix-collection-item][data-state="on"]:hover,
 [data-radix-toggle-group-item][data-state="on"]:hover {
   background-color: rgb(245 158 11) !important; /* amber-500 */
-  color: rgb(24 24 27) !important; /* zinc-900 */
+  color: var(--color-zinc-900) !important; /* zinc-900 */
 }
 
 [class*="_linkDialogInputWrapper_"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 /* Buttons */
@@ -519,24 +593,24 @@ input[type="number"] {
 }
 
 [class*="_secondaryButton_"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 [class*="_secondaryButton_"]:hover {
-  background-color: rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 /* File input styling */
 [class*="_formField_"] input[type="file"] {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 [class*="_formField_"] input[type="file"]::file-selector-button {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  color: rgb(244 244 245) !important; /* zinc-100 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
   border-radius: 0.375rem;
   padding: 0.5rem 1rem;
   margin-right: 0.5rem;
@@ -544,7 +618,7 @@ input[type="number"] {
 }
 
 [class*="_formField_"] input[type="file"]::file-selector-button:hover {
-  background-color: rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 /* Autocomplete dropdown */
@@ -553,13 +627,13 @@ input[type="number"] {
 }
 
 [class*="_downshiftInputWrapper_"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 [class*="_downshiftInput_"] {
   background-color: transparent !important;
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   border: none !important;
 }
 
@@ -568,21 +642,21 @@ input[type="number"] {
 }
 
 [class*="_downshiftInput_"]::placeholder {
-  color: rgb(113 113 122) !important; /* zinc-500 */
+  color: var(--color-zinc-500) !important; /* zinc-500 */
 }
 
 /* Autocomplete dropdown menu */
 [class*="_downshiftAutocompleteContainer_"] ul[data-visible="true"] {
-  background-color: rgb(24 24 27) !important; /* zinc-900 */
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  background-color: var(--color-zinc-900) !important; /* zinc-900 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
   border-top: none !important;
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   max-height: 200px;
   overflow-y: auto;
 }
 
 [class*="_downshiftAutocompleteContainer_"] ul li {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
   padding: 0.5rem;
   cursor: pointer;
 }
@@ -593,18 +667,18 @@ input[type="number"] {
 }
 
 [class*="_downshiftAutocompleteContainer_"] ul li[data-selected="true"] {
-  background-color: rgb(39 39 42) !important; /* zinc-800 */
+  background-color: var(--color-zinc-800) !important; /* zinc-800 */
 }
 
 /* Autocomplete toggle button */
 [class*="_downshiftInputWrapper_"] button {
-  color: rgb(161 161 170) !important; /* zinc-400 */
+  color: var(--color-zinc-400) !important; /* zinc-400 */
   background-color: transparent !important;
   border: none !important;
 }
 
 [class*="_downshiftInputWrapper_"] button:hover {
-  color: rgb(244 244 245) !important; /* zinc-100 */
+  color: var(--color-zinc-100) !important; /* zinc-100 */
 }
 
 /* MDXEditor - reduce vertical padding in read-only markdown viewer */
@@ -632,12 +706,12 @@ input[type="number"] {
 /* react-colorful dark theme overrides */
 .react-colorful {
   border-radius: 0.5rem !important;
-  border: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  border: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 .react-colorful__saturation {
   border-radius: 0.5rem 0.5rem 0 0 !important;
-  border-bottom: 1px solid rgb(63 63 70) !important; /* zinc-700 */
+  border-bottom: 1px solid var(--color-zinc-700) !important; /* zinc-700 */
 }
 
 .react-colorful__hue {
@@ -646,7 +720,7 @@ input[type="number"] {
 
 .react-colorful__saturation-pointer,
 .react-colorful__hue-pointer {
-  border: 2px solid rgb(244 244 245) !important; /* zinc-100 */
-  box-shadow: 0 0 0 1px rgb(63 63 70) !important; /* zinc-700 */
+  border: 2px solid var(--color-zinc-100) !important; /* zinc-100 */
+  box-shadow: 0 0 0 1px var(--color-zinc-700) !important; /* zinc-700 */
 }
 

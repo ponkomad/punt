@@ -9,10 +9,13 @@ import {
 } from 'lucide-react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
+import { useWorkspaceTheme } from '@/components/preferences/workspace-theme'
+
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { theme } = useWorkspaceTheme()
   return (
     <Sonner
-      theme="dark"
+      theme={theme}
       className="toaster group"
       // Ensure toasts remain clickable even when modal dialogs are open
       // Radix Dialog can disable pointer events on sibling elements
@@ -28,8 +31,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         // Ensure individual toasts and their buttons are clickable
         style: { pointerEvents: 'auto' },
         classNames: {
-          toast: 'text-white shadow-xl !border-2 !border-solid',
-          title: 'text-white font-medium',
+          toast: 'text-foreground shadow-xl !border-2 !border-solid',
+          title: 'text-foreground font-medium',
           description: 'text-zinc-300',
           actionButton: 'bg-amber-500 hover:bg-amber-600 text-black font-medium',
           cancelButton: 'bg-zinc-600 hover:bg-zinc-500 text-white font-medium',

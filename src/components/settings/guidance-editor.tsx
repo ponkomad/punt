@@ -21,6 +21,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '@mdxeditor/editor/style.css'
 import { oneDark } from '@codemirror/theme-one-dark'
+import { useWorkspaceTheme } from '@/components/preferences/workspace-theme'
 import { CustomBlockTypeSelect } from '@/components/tickets/custom-block-type-select'
 import { CustomDiffSourceToggleWrapper } from '@/components/tickets/custom-diff-source-toggle-wrapper'
 import { ResponsiveBoldItalicUnderlineToggle } from '@/components/tickets/responsive-bold-italic-underline-toggle'
@@ -47,6 +48,7 @@ export const GuidanceEditor = React.memo(function GuidanceEditor({
   disabled = false,
   placeholder = 'Write markdown instructions for AI agents...',
 }: GuidanceEditorProps) {
+  const { theme } = useWorkspaceTheme()
   const [isMounted, setIsMounted] = useState(false)
   // Track the last markdown value we passed to MDXEditor to detect external resets
   const lastMarkdownRef = useRef(markdown)
@@ -155,7 +157,7 @@ export const GuidanceEditor = React.memo(function GuidanceEditor({
           plugins={plugins}
           placeholder={placeholder}
           contentEditableClassName="prose prose-invert max-w-none min-h-[200px] p-4 text-sm text-zinc-300 focus:outline-none [&_strong]:text-zinc-100 [&_strong]:font-semibold [&_em]:italic [&_code]:text-amber-400 [&_code]:bg-zinc-800 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-xs [&_pre]:bg-zinc-950 [&_pre]:border [&_pre]:border-zinc-800 [&_pre]:p-3 [&_pre]:rounded-md [&_pre_code]:bg-transparent [&_pre_code]:text-amber-400 [&_pre_code]:px-0 [&_a]:text-amber-500 [&_a:hover]:text-amber-400 [&_a]:underline [&_h1]:text-zinc-100 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-4 [&_h1]:mb-2 [&_h2]:text-zinc-100 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-zinc-100 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-3 [&_h3]:mb-2 [&_h4]:text-zinc-100 [&_h4]:text-base [&_h4]:font-semibold [&_h4]:mt-3 [&_h4]:mb-2 [&_h5]:text-zinc-100 [&_h5]:font-semibold [&_h5]:mt-2 [&_h5]:mb-2 [&_h6]:text-zinc-100 [&_h6]:font-semibold [&_h6]:mt-2 [&_h6]:mb-2 [&_blockquote]:border-l-4 [&_blockquote]:border-l-amber-500 [&_blockquote]:pl-4 [&_blockquote]:text-zinc-300 [&_blockquote]:italic [&_ul]:list-disc [&_ul]:ml-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:ml-6 [&_ol]:space-y-1 [&_li]:text-zinc-300 [&_p]:text-zinc-300 [&_p]:mb-2 [&_hr]:border-zinc-600 [&_hr]:border-t-2 [&_hr]:my-4"
-          className="dark-theme"
+          className={theme === 'dark' ? 'dark-theme' : undefined}
         />
       </div>
     </div>
