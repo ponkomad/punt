@@ -1,7 +1,9 @@
 'use client'
 
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { ticketTree } from '@/lib/ticket-tree'
+import { useBacklogStore } from '@/stores/backlog-store'
 import { DropIndicator } from './drop-indicator'
 import { TicketTableHeader } from './ticket-table-header'
 import { TicketTableRow } from './ticket-table-row'
@@ -31,7 +33,24 @@ export function TicketTable({
   overlayTicket,
 }: TicketTableProps) {
   const visibleColumns = useMemo(() => columns.filter((c) => c.visible), [columns])
-  const ticketIds = useMemo(() => tickets.map((t) => t.id), [tickets])
+  const treeView = useBacklogStore((state) => state.groupByEpic)
+  const [collapsed, setCollapsed] = useState(new Set<string>())
+  const rows = useMemo(
+    () =>
+      treeView
+        ? ticketTree(tickets, collapsed)
+        : tickets.map((ticket) => ({ ticket, depth: 0, hasChildren: false })),
+    [tickets, collapsed, treeView],
+  )
+  const ticketIds = useMemo(() => rows.map(({ ticket }) => ticket.id), [rows])
+  function toggle(id: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   // Render overlay if provided (for DragOverlay)
   if (overlayTicket) {
@@ -62,7 +81,7 @@ export function TicketTable({
 
       <SortableContext items={ticketIds} strategy={verticalListSortingStrategy}>
         <tbody>
-          {tickets.map((ticket, index) => {
+          {rows.map(({ ticket, depth, hasChildren }, index) => {
             const isBeingDragged = draggingTicketIds.includes(ticket.id)
             // Show drop indicator before this ticket if this is the drop position
             // Don't show indicator on the dragged ticket itself
@@ -74,11 +93,16 @@ export function TicketTable({
                 ticket={ticket}
                 context={context}
                 columns={visibleColumns}
-                allTicketIds={allTicketIds}
+                allTicketIds={treeView ? ticketIds : allTicketIds}
+                tree={
+                  treeView
+                    ? { depth, hasChildren, expanded: !collapsed.has(ticket.id), toggle }
+                    : undefined
+                }
                 isBeingDragged={isBeingDragged}
                 showDropIndicator={showIndicator}
                 draggingCount={draggingTicketIds.length}
-                reorderDisabled={reorderDisabled}
+                reorderDisabled={treeView || reorderDisabled}
               />
             )
           })}

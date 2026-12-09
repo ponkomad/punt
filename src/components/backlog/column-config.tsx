@@ -100,6 +100,8 @@ export function ColumnConfig() {
     toggleColumnVisibility,
     reorderColumns,
     resetColumns,
+    groupByEpic,
+    setGroupByEpic,
   } = useBacklogStore()
 
   const sensors = useSensors(
@@ -136,6 +138,14 @@ export function ColumnConfig() {
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={groupByEpic}
+              onChange={(e) => setGroupByEpic(e.target.checked)}
+            />
+            Show tickets as a tree
+          </label>
           {/* Stats */}
           <div className="flex items-center justify-between text-sm text-zinc-400">
             <span>

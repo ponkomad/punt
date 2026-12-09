@@ -63,6 +63,7 @@ export interface TicketTableProps {
  * Props for the TicketTableRow component.
  */
 export interface TicketTableRowProps {
+  tree?: { depth: number; hasChildren: boolean; expanded: boolean; toggle: (id: string) => void }
   /** The ticket to render */
   ticket: TicketWithRelations
   /** Context information for this table */

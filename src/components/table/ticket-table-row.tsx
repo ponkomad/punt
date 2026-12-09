@@ -1,7 +1,7 @@
 'use client'
 
 import { useSortable } from '@dnd-kit/sortable'
-import { CheckIcon, GripVertical } from 'lucide-react'
+import { CheckIcon, ChevronDown, ChevronRight, CornerDownRight, GripVertical } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { TicketContextMenu } from '@/components/board/ticket-context-menu'
 import { cn } from '@/lib/utils'
@@ -26,6 +26,7 @@ export function TicketTableRow({
   draggingCount = 0,
   isOverlay = false,
   reorderDisabled = false,
+  tree,
 }: TicketTableRowProps) {
   const { setActiveTicketId } = useUIStore()
   const { isSelected, selectTicket, toggleTicket, selectRange } = useSelectionStore()
@@ -34,6 +35,7 @@ export function TicketTableRow({
 
   const { attributes, listeners, setNodeRef } = useSortable({
     id: ticket.id,
+    disabled: Boolean(tree),
     data: {
       type: 'ticket',
       ticket,
@@ -96,6 +98,8 @@ export function TicketTableRow({
     },
     [ticket.id, selectTicket, setActiveTicketId],
   )
+
+  const treeColumn = columns.find((column) => column.id === 'title') ?? columns[0]
 
   // Memoize row styles
   const rowClassName = useMemo(
@@ -178,7 +182,7 @@ export function TicketTableRow({
           data-ticket-row
           data-ticket-id={ticket.id}
           className={rowClassName}
-          {...attributes}
+          {...(tree ? { tabIndex: 0 } : attributes)}
           {...listeners}
           onClick={handleClick}
           onKeyDown={handleKeyDown}
@@ -213,6 +217,23 @@ export function TicketTableRow({
 
           {/* Drag handle */}
           <td className="w-10 pl-3.5 pr-0.5 py-2">
+            {tree &&
+              (tree.hasChildren ? (
+                <button
+                  type="button"
+                  aria-label={`${tree.expanded ? 'Collapse' : 'Expand'} ${ticket.title}`}
+                  aria-expanded={tree.expanded}
+                  onKeyDown={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    tree.toggle(ticket.id)
+                  }}
+                >
+                  {tree.expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                </button>
+              ) : (
+                tree.depth > 0 && <CornerDownRight size={14} className="shrink-0" aria-hidden />
+              ))}
             {!reorderDisabled && (
               <div className="flex h-6 w-6 items-center justify-center rounded opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity pointer-events-none">
                 <GripVertical className="h-4 w-4 text-zinc-500" />
@@ -226,6 +247,8 @@ export function TicketTableRow({
               style={{
                 width: column.width || undefined,
                 minWidth: column.minWidth,
+                paddingInlineStart:
+                  tree && column === treeColumn ? 12 + Math.min(tree.depth, 8) * 14 : undefined,
               }}
               className="px-3 py-2"
             >
