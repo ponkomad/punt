@@ -1,5 +1,27 @@
 import type { TicketWithRelations } from '@/types'
 
+// Resolve the whole project tree before limiting results to a sprint or the backlog.
+export function getEpicTicketIds(projectTickets: TicketWithRelations[], epicId: string | null) {
+  if (!epicId || !projectTickets.some((ticket) => ticket.id === epicId && ticket.type === 'epic')) {
+    return null
+  }
+
+  const children = new Map<string, string[]>()
+  for (const ticket of projectTickets) {
+    if (!ticket.parentId) continue
+    const siblings = children.get(ticket.parentId)
+    if (siblings) siblings.push(ticket.id)
+    else children.set(ticket.parentId, [ticket.id])
+  }
+
+  // Set iteration visits newly added IDs and never visits the same ID twice.
+  const members = new Set([epicId])
+  for (const id of members) {
+    for (const child of children.get(id) ?? []) members.add(child)
+  }
+  return members
+}
+
 export interface TicketFilterOptions {
   searchQuery: string
   projectKey: string
@@ -9,6 +31,7 @@ export interface TicketFilterOptions {
   filterByResolution: string[]
   filterByAssignee: string[]
   filterByLabels: string[]
+  filterByEpic: string | null
   filterBySprint: string | null
   filterByPoints: { operator: '<' | '>' | '=' | '<=' | '>='; value: number } | null
   filterByDueDate: { from?: Date; to?: Date; includeNone: boolean; includeOverdue: boolean }
@@ -23,8 +46,12 @@ export interface TicketFilterOptions {
 export function filterTickets(
   tickets: TicketWithRelations[],
   options: TicketFilterOptions,
+  projectTickets = tickets,
 ): TicketWithRelations[] {
-  let result = [...tickets]
+  const epicTicketIds = getEpicTicketIds(projectTickets, options.filterByEpic)
+  let result = epicTicketIds
+    ? tickets.filter((ticket) => epicTicketIds.has(ticket.id))
+    : [...tickets]
 
   // Filter out subtasks if disabled
   if (!options.showSubtasks) {

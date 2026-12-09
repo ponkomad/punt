@@ -333,6 +333,7 @@ export default function BacklogPage() {
     filterByResolution,
     filterByAssignee,
     filterByLabels,
+    filterByEpic,
     filterBySprint,
     filterByPoints,
     filterByDueDate,
@@ -586,21 +587,26 @@ export default function BacklogPage() {
         if (!showSubtasks) result = result.filter((t) => t.type !== 'subtask')
       }
     } else {
-      result = filterTickets(orderedBacklog, {
-        searchQuery,
-        projectKey,
-        filterByType,
-        filterByPriority,
-        filterByStatus,
-        filterByResolution,
-        filterByAssignee,
-        filterByLabels,
-        filterBySprint,
-        filterByPoints,
-        filterByDueDate,
-        filterByAttachments,
-        showSubtasks,
-      })
+      result = filterTickets(
+        orderedBacklog,
+        {
+          searchQuery,
+          projectKey,
+          filterByType,
+          filterByPriority,
+          filterByStatus,
+          filterByResolution,
+          filterByAssignee,
+          filterByLabels,
+          filterByEpic,
+          filterBySprint,
+          filterByPoints,
+          filterByDueDate,
+          filterByAttachments,
+          showSubtasks,
+        },
+        allTickets,
+      )
     }
 
     if (sort) {
@@ -610,6 +616,7 @@ export default function BacklogPage() {
     return result
   }, [
     ticketsBySprint,
+    allTickets,
     backlogOrder,
     projectId,
     applyBacklogOrder,
@@ -624,6 +631,7 @@ export default function BacklogPage() {
     filterByResolution,
     filterByAssignee,
     filterByLabels,
+    filterByEpic,
     filterBySprint,
     filterByPoints,
     filterByDueDate,
