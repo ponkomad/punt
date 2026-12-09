@@ -21,9 +21,11 @@ import {
   validateProjectMembership,
   validateSprintNotCompletedUnresolved,
 } from '@/lib/ticket-mutations-server'
+import { takeWorklogUndo } from '@/lib/worklog-undo'
 import { type IssueType, type Priority, RESOLUTIONS } from '@/types'
 
 const createTicketSchema = z.object({
+  worklogUndo: z.object({ id: z.uuid(), ticketId: z.string().min(1) }).optional(),
   title: z.string().min(1),
   description: z.string().nullable().optional(),
   type: z.enum(['epic', 'story', 'task', 'bug', 'subtask']).default('task'),
@@ -135,7 +137,7 @@ export async function POST(
       return validationError(parsed)
     }
 
-    const { labelIds, watcherIds, reporterId, ...ticketData } = parsed.data
+    const { labelIds, watcherIds, reporterId, worklogUndo, ...ticketData } = parsed.data
 
     // Determine creatorId: use reporterId if provided, otherwise default to authenticated user
     const creatorId = reporterId ?? user.id
@@ -221,10 +223,18 @@ export async function POST(
         }
       }
 
+      const worklogs = worklogUndo
+        ? await takeWorklogUndo(tx, worklogUndo.id, worklogUndo.ticketId, projectId, user.id)
+        : undefined
+
       // Create the ticket
       const newTicket = await tx.ticket.create({
         data: {
           ...ticketData,
+          ...(worklogUndo && {
+            id: worklogUndo.ticketId,
+            worklogs: { createMany: { data: worklogs ?? [] } },
+          }),
           number: nextNumber,
           order: nextOrder,
           projectId,

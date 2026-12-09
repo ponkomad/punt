@@ -80,6 +80,7 @@ export async function exportDatabase(options: ExportOptions = {}): Promise<Expor
     comments,
     ticketEdits,
     ticketActivities,
+    worklogs,
     attachments,
     ticketSprintHistory,
     invitations,
@@ -140,6 +141,7 @@ export async function exportDatabase(options: ExportOptions = {}): Promise<Expor
           orderBy: { createdAt: 'asc' },
         })
       : Promise.resolve([]),
+    db.worklog.findMany({ where: { ticket: projectFilter }, orderBy: { createdAt: 'asc' } }),
     db.attachment.findMany({
       orderBy: { createdAt: 'asc' },
     }),
@@ -248,6 +250,7 @@ export async function exportDatabase(options: ExportOptions = {}): Promise<Expor
       ...tw,
       createdAt: tw.createdAt.toISOString(),
     })),
+    worklogs: worklogs.map((entry) => ({ ...entry, createdAt: entry.createdAt.toISOString() })),
     comments: filteredComments.map((c) => ({
       ...c,
       createdAt: c.createdAt.toISOString(),

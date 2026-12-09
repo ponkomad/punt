@@ -120,6 +120,8 @@ model User {
   projects         ProjectMember[]
 
   // Activity
+  worklogUndos     WorklogUndo[]
+  worklogs         Worklog[]
   comments         Comment[]
   ticketEdits      TicketEdit[]
   ticketActivities TicketActivity[]
@@ -246,6 +248,7 @@ model Project {
   invitations    Invitation[]
   sprintSettings ProjectSprintSettings?
   roles          Role[]
+  worklogUndos   WorklogUndo[]
   chatSessions   ChatSession[]
 }
 
@@ -430,6 +433,7 @@ model Ticket {
   createdByAgentOwnerName  String? // Agent owner's display name at creation time
 
   // Activity
+  worklogs    Worklog[]
   comments    Comment[]
   editHistory TicketEdit[]
   attachments Attachment[]
@@ -445,6 +449,34 @@ model Ticket {
 }
 
 // Watchers (CC users on a ticket)
+// Ephemeral undo data, like sessions, is excluded from backups.
+model WorklogUndo {
+  id String @id @default(uuid())
+  ticketId String
+  projectId String
+  project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  entries Json
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model Worklog {
+  id       String   @id @default(uuid())
+  ticketId String
+  ticket   Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId String?
+  author   User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  minutes  Int
+  workedOn String   // Calendar date (YYYY-MM-DD), independent of timezone
+  note     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, workedOn])
+  @@index([authorId])
+}
+
 model TicketWatcher {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())

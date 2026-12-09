@@ -50,6 +50,7 @@ export interface ImportResult {
     ticketWatchers: number
     comments: number
     ticketEdits: number
+    worklogs: number
     ticketActivities: number
     attachments: number
     ticketSprintHistory: number
@@ -129,7 +130,7 @@ function parseBackupJson(
   const exportFile = result.data as AnyDatabaseExport
 
   // Check version compatibility
-  const COMPATIBLE_VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', EXPORT_VERSION]
+  const COMPATIBLE_VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', EXPORT_VERSION]
   if (!COMPATIBLE_VERSIONS.includes(exportFile.version)) {
     return {
       success: false,
@@ -434,6 +435,7 @@ export async function importDatabase(
     ticketWatchers: 0,
     comments: 0,
     ticketEdits: 0,
+    worklogs: 0,
     ticketActivities: 0,
     attachments: 0,
     ticketSprintHistory: 0,
@@ -846,6 +848,11 @@ export async function importDatabase(
           })
         }
         counts.ticketWatchers = dataToImport.ticketWatchers.length
+      }
+
+      if (dataToImport.worklogs?.length) {
+        const imported = await tx.worklog.createMany({ data: dataToImport.worklogs })
+        counts.worklogs = imported.count
       }
 
       // Step 14: Import Comments

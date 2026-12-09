@@ -117,6 +117,7 @@ import { ParentSelect } from './parent-select'
 import { SprintHistoryTimeline } from './sprint-history-timeline'
 import { TicketLinkSection } from './ticket-link-section'
 import { UserSelect } from './user-select'
+import { WorklogSection } from './worklog-section'
 
 // Type icons and colors (matching backlog filters)
 const typeIcons: Record<IssueType, React.ComponentType<{ className?: string }>> = {
@@ -228,7 +229,7 @@ export function TicketDetailDrawer({ ticket, projectKey, onClose }: TicketDetail
   const commentsSectionRef = useRef<CommentsSectionRef>(null)
   const scrollViewportRef = useRef<HTMLDivElement>(null)
   const [hasPendingComment, setHasPendingComment] = useState(false)
-  const [activityView, setActivityView] = useState<'comments' | 'timeline'>('comments')
+  const [activityView, setActivityView] = useState<'comments' | 'timeline' | 'worklog'>('comments')
 
   const {
     autoSaveOnDrawerClose,
@@ -1934,6 +1935,14 @@ export function TicketDetailDrawer({ ticket, projectKey, onClose }: TicketDetail
                       <History className="h-3.5 w-3.5" />
                       Activity
                     </button>
+                    <button
+                      type="button"
+                      aria-pressed={activityView === 'worklog'}
+                      onClick={() => setActivityView('worklog')}
+                      className="rounded-md px-2.5 py-1 text-sm font-medium text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+                    >
+                      Worklog
+                    </button>
                   </div>
                   <div className="flex items-center gap-4 text-xs text-zinc-500">
                     {ticket._count && activityView === 'comments' && (
@@ -1954,6 +1963,8 @@ export function TicketDetailDrawer({ ticket, projectKey, onClose }: TicketDetail
                     ticketKey={`${projectKey}-${ticket.number}`}
                     onPendingCommentChange={setHasPendingComment}
                   />
+                ) : activityView === 'worklog' ? (
+                  <WorklogSection key={ticket.id} ticket={ticket} />
                 ) : (
                   <ActivityTimeline
                     projectId={projectId}

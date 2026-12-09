@@ -19,7 +19,9 @@ import {
 
 vi.mock('@/lib/base-path', () => ({ apiFetch: vi.fn() }))
 vi.mock('@/lib/demo', () => ({ isDemoMode: vi.fn(() => false) }))
-vi.mock('@/lib/demo/demo-storage', () => ({ demoStorage: { deleteTicket: vi.fn() } }))
+vi.mock('@/lib/demo/demo-storage', () => ({
+  demoStorage: { deleteTicket: vi.fn(), getWorklog: vi.fn(() => []), restoreWorklog: vi.fn() },
+}))
 vi.mock('@/lib/toast', () => ({ showToast: { error: vi.fn() } }))
 vi.mock('@/lib/undo-toast', () => ({ showUndoRedoToast: vi.fn() }))
 
@@ -63,7 +65,9 @@ describe('deleteTickets', () => {
     vi.clearAllMocks()
     mockIsDemoMode.mockReturnValue(false)
     // Restore-data fetches (comments/links via apiFetch) + DELETE all succeed.
-    mockApiFetch.mockResolvedValue(okJson([]))
+    mockApiFetch.mockImplementation(async (_url, init) =>
+      okJson(init?.method === 'DELETE' ? { success: true } : []),
+    )
     // Activity fetches use the global fetch.
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson({ entries: [] })))
 

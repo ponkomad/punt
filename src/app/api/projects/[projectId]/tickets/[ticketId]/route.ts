@@ -161,7 +161,11 @@ export async function PATCH(
 
     // Assignees may edit the ticket but not take over its reporter: becoming the
     // reporter would also grant delete rights through tickets.manage_own.
-    if (access === 'assigned' && reporterId !== undefined && reporterId !== existingTicket.creatorId) {
+    if (
+      access === 'assigned' &&
+      reporterId !== undefined &&
+      reporterId !== existingTicket.creatorId
+    ) {
       return NextResponse.json(
         { error: 'Forbidden: Only the reporter or a ticket manager can change the reporter' },
         { status: 403 },
@@ -591,9 +595,48 @@ export async function DELETE(
     ]
 
     // Delete the ticket (cascades to watchers, comments, attachments, links, etc.)
-    await db.ticket.delete({
-      where: { id: ticketId },
-    })
+    let worklogUndo: string | undefined
+    if (request.headers.get('X-Punt-Undo') === '1') {
+      worklogUndo = await db.$transaction(
+        async (tx) => {
+          const removed = await tx.ticket.delete({
+            where: { id: ticketId },
+            select: {
+              worklogs: {
+                select: {
+                  id: true,
+                  authorId: true,
+                  minutes: true,
+                  workedOn: true,
+                  note: true,
+                  createdAt: true,
+                },
+              },
+            },
+          })
+          if (!removed.worklogs.length) return undefined
+          const now = new Date()
+          await tx.worklogUndo.deleteMany({ where: { expiresAt: { lte: now } } })
+          const snapshot = await tx.worklogUndo.create({
+            data: {
+              ticketId,
+              projectId,
+              userId: user.id,
+              entries: removed.worklogs.map((e) => ({
+                ...e,
+                createdAt: e.createdAt.toISOString(),
+              })),
+              expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+            },
+            select: { id: true },
+          })
+          return snapshot.id
+        },
+        { isolationLevel: 'Serializable' },
+      )
+    } else {
+      await db.ticket.delete({ where: { id: ticketId } })
+    }
 
     // Log blocker_deleted on all previously blocked tickets (fire-and-forget)
     for (const blockedId of blockedTicketIds) {
@@ -652,7 +695,7 @@ export async function DELETE(
       timestamp: Date.now(),
     })
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, worklogUndo })
   } catch (error) {
     return handleApiError(error, 'delete ticket')
   }

@@ -5,6 +5,7 @@
  * allowing the app to run entirely client-side in demo mode.
  */
 
+import type { WorklogEntry, WorklogInput } from '@/lib/worklog'
 import type {
   ColumnWithTickets,
   IssueType,
@@ -38,6 +39,8 @@ const KEYS = {
   sprints: (projectId: string) => `${DEMO_STORAGE_PREFIX}sprints-${projectId}`,
   comments: (projectId: string, ticketId: string) =>
     `${DEMO_STORAGE_PREFIX}comments-${projectId}-${ticketId}`,
+  worklog: (projectId: string, ticketId: string) =>
+    `${DEMO_STORAGE_PREFIX}worklog-${projectId}-${ticketId}`,
   ticketLinks: (projectId: string) => `${DEMO_STORAGE_PREFIX}ticket-links-${projectId}`,
   members: (projectId: string) => `${DEMO_STORAGE_PREFIX}members-${projectId}`,
   roles: (projectId: string) => `${DEMO_STORAGE_PREFIX}roles-${projectId}`,
@@ -59,6 +62,26 @@ export interface ProjectSummary {
  */
 class DemoStorage {
   private isClient = typeof window !== 'undefined'
+
+  getWorklog(projectId: string, ticketId: string): WorklogEntry[] {
+    const value = this.isClient && localStorage.getItem(KEYS.worklog(projectId, ticketId))
+    return value ? JSON.parse(value) : []
+  }
+
+  restoreWorklog(projectId: string, ticketId: string, entries: WorklogEntry[]) {
+    localStorage.setItem(KEYS.worklog(projectId, ticketId), JSON.stringify(entries))
+  }
+
+  saveWorklog(projectId: string, ticketId: string, id: string, data?: WorklogInput): void {
+    const entries = this.getWorklog(projectId, ticketId)
+    const existing = entries.find((entry) => entry.id === id)
+    if (existing && existing.author?.id !== DEMO_USER.id)
+      throw new Error('Cannot change another user’s worklog.')
+    const rest = entries.filter((entry) => entry.id !== id)
+    if (data) rest.unshift({ ...data, id, author: { id: DEMO_USER.id, name: DEMO_USER.name } })
+    rest.sort((a, b) => b.workedOn.localeCompare(a.workedOn))
+    localStorage.setItem(KEYS.worklog(projectId, ticketId), JSON.stringify(rest))
+  }
 
   /**
    * Initialize demo storage with seed data if not already initialized
@@ -402,6 +425,7 @@ class DemoStorage {
   }
 
   deleteTicket(projectId: string, ticketId: string): void {
+    localStorage.removeItem(KEYS.worklog(projectId, ticketId))
     const tickets = this.getTickets(projectId).filter((t) => t.id !== ticketId)
     localStorage.setItem(KEYS.tickets(projectId), JSON.stringify(tickets))
   }
